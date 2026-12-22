@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website showroom | Brightline Studio</title>
+<meta name="claude:search" content="A showroom of eight sample websites, such as a store, restaurant, church and school. Open one, switch between normal, animated, cartoon and dark looks or a phone view, and collect your choice to send.">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f4f7;color:#17181f;line-height:1.55}
+  button,select,input{font:inherit;color:inherit}
+  button{cursor:pointer;border:1px solid #d5d7e0;background:#fff;border-radius:10px;padding:8px 14px}
+  button:focus-visible{outline:3px solid #4c5ff0;outline-offset:2px}
+  [aria-pressed="true"]{background:#17181f;color:#fff;border-color:#17181f}
+  #send{text-decoration:none;border-radius:10px;padding:8px 14px}
+  .primary{background:#4c5ff0;border-color:#4c5ff0;color:#fff;font-weight:700}
+
+  #home{max-width:1140px;margin:auto;padding:36px 18px 120px}
+  #home h1{font-size:clamp(1.8rem,5vw,3rem);letter-spacing:-.02em}
+  #home>p{color:#63677a;margin-bottom:26px}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
+  .tile{padding:0;text-align:left;overflow:hidden;border-radius:16px;transition:transform .25s,box-shadow .25s}
+  .tile:hover{transform:translateY(-6px);box-shadow:0 18px 40px #17181f22}
+  .thumb{aspect-ratio:900/540;overflow:hidden;position:relative;border-bottom:1px solid #e3e4ec}
+  .thumb .site{width:900px;transform-origin:0 0;pointer-events:none}
+  .tile>strong{display:block;padding:12px 16px 0;font-size:1.05rem}
+  .tile>span{display:block;padding:0 16px 14px;color:#63677a;font-size:.9rem}
+
+  #viewer{display:none;height:100vh;height:100dvh;flex-direction:column}
+  body.viewing #viewer{display:flex} body.viewing #home,body.viewing #bar{display:none}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid #d5d7e0}
+  .tools .gap{flex:1}
+  #stage{flex:1;overflow:auto;scroll-behavior:smooth}
+  #frame{background:#fff;margin:auto;min-height:100%}
+  #frame.phone{width:390px;max-width:100%;min-height:0;margin:16px auto;border:10px solid #17181f;border-radius:34px;overflow:hidden}
+
+  /* The sample websites */
+  .site{--c:#3b5bdb;--bg:#fff;--fg:#1c1d26;--mute:#666a7c;--soft:#f5f6fa;--line:#e6e7ee;--r:14px;container-type:inline-size;background:var(--bg);color:var(--fg);text-align:left}
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:18px 6cqw;border-bottom:1px solid var(--line)}
+  .logo{font-weight:800;font-size:1.15rem}.logo i{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);margin-right:8px}
+  .nav ul{display:flex;gap:26px;list-style:none;color:var(--mute);font-size:.93rem}
+  .nav li{cursor:pointer}
+  .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:5cqw;align-items:center;padding:7cqw 6cqw}
+  .hero small{color:var(--c);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .hero h2{font-size:clamp(2rem,5.6cqw,3.8rem);line-height:1.08;letter-spacing:-.02em;margin:10px 0 16px}
+  .hero p{color:var(--mute);max-width:44ch;margin-bottom:24px}
+  .b{display:inline-block;padding:12px 24px;border-radius:40px;background:var(--c);color:#fff;font-weight:700;margin:0 8px 8px 0;border:2px solid var(--c)}
+  .b.ghost{background:none;color:var(--fg);border-color:var(--line)}
+  .pic{aspect-ratio:4/3;border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,#fff),color-mix(in srgb,var(--c) 70%,#fff))}
+  .pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .sec{padding:6cqw}
+  .sec.alt{background:var(--soft)}
+  .sec h3{font-size:clamp(1.4rem,3cqw,2rem);margin-bottom:24px;text-align:center}
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .box{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .box .art{height:130px;display:flex;align-items:center;justify-content:center;font-size:3.4rem;background:color-mix(in srgb,var(--c) 14%,var(--bg))}
+  .box div.t{padding:18px}
+  .box h4{display:flex;justify-content:space-between;gap:8px}.box h4 em{font-style:normal;color:var(--c)}
+  .box p{color:var(--mute);font-size:.92rem}
+  .quote{text-align:center;max-width:640px;margin:auto;font-size:1.25rem}
+  .quote footer{color:var(--mute);font-size:.9rem;margin-top:10px}
+  .form{display:grid;gap:10px;max-width:440px;margin:auto}
+  .form span{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;color:var(--mute)}
+  .form .b{text-align:center;margin:0}
+  .foot{background:#14151d;color:#aeb1c2;padding:30px 6cqw;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:.88rem}
+  @container (max-width:640px){
+    .hero,.cols{grid-template-columns:1fr}
+    .nav ul{display:none}
+  }
+
+  .dark{--bg:#111219;--fg:#f0f1fa;--mute:#a3a7bc;--soft:#181a24;--line:#2a2d3c}
+  .animated .hero>*{animation:in .9s both}.animated .hero>.pic{animation-delay:.25s}
+  .animated .pic svg>*{animation:bob 4s ease-in-out infinite}.animated .pic svg>*:nth-child(even){animation-delay:-2s}
+  .animated .box{animation:in .8s both;transition:transform .3s}.animated .box:nth-child(2){animation-delay:.15s}.animated .box:nth-child(3){animation-delay:.3s}
+  @supports (animation-timeline:view()){.animated .box,.animated .quote,.animated .form{animation-timeline:view();animation-range:entry 0% entry 80%}}
+  .animated .box:hover{transform:translateY(-8px)}
+  .animated .hero .b:not(.ghost){animation:beat 1.8s infinite}
+  .cartoon{--bg:#fff8e8;--soft:#ffefc4;--line:#222;--r:22px;font-family:"Comic Sans MS","Segoe Print",system-ui,sans-serif}
+  .cartoon .box,.cartoon .pic,.cartoon .b{border:3px solid #222;box-shadow:5px 5px 0 #222}
+  .mascot{display:none}
+  .cartoon .mascot{display:block;position:absolute!important;inset:auto 4% 0 auto!important;width:30%!important;height:70%!important;animation:bob 2s ease-in-out infinite}
+  @keyframes in{from{opacity:0;transform:translateY(36px)}}
+  @keyframes bob{50%{transform:translateY(-7px)}}
+  @keyframes beat{50%{transform:scale(1.06)}}
+  .thumb .site *{animation:none!important}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#stage{scroll-behavior:auto}}
+
+  #bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #d5d7e0;padding:12px 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  #bar[hidden]{display:none}
+  #list{flex:1;min-width:200px}
+</style>
+</head>
+<body>
+
+<main id="home">
+  <h1>Website showroom</h1>
+  <p>Open any sample to see it as a full website. Choose the look you like and tell us.</p>
+  <div id="grid"></div>
+</main>
+
+<div id="viewer">
+  <div class="tools">
+    <button id="back">← All samples</button>
+    <span id="styles"></span>
+    <span class="gap"></span>
+    <button id="device" aria-pressed="false">📱 Phone view</button>
+    <button id="want" class="primary">I want this one</button>
+  </div>
+  <div id="stage"><div id="frame"></div></div>
+</div>
+
+<div id="bar" hidden>
+  <div id="list" aria-live="polite"></div>
+  <button id="clear">Clear</button>
+  <button id="copy">Copy</button>
+  <a id="send" class="primary" target="_blank" rel="noopener">Send on WhatsApp</a>
+</div>
+
+<script>
+// PUT YOUR WHATSAPP NUMBER HERE: country code + number, digits only
+const MY_WHATSAPP = '';
+
+// Simple drawn scenes, 400 x 300
+const S = {
+  office:'<g><rect x="60" y="90" width="150" height="100" rx="10" fill="#fff"/><path d="M80 165l30-35 28 18 44-50" stroke="var(--c)" stroke-width="8" fill="none"/></g><g><circle cx="270" cy="130" r="30" fill="#f2b38b"/><rect x="232" y="162" width="76" height="90" rx="30" fill="var(--c)"/></g><rect x="30" y="220" width="340" height="16" rx="8" fill="#2b2d42"/>',
+  shop:'<g><path d="M80 110h100l10 130H70z" fill="#fff"/><path d="M105 125V95a25 25 0 0150 0v30" stroke="#2b2d42" stroke-width="8" fill="none"/></g><g><rect x="215" y="140" width="110" height="100" rx="12" fill="var(--c)"/><path d="M245 155v-25a25 25 0 0150 0v25" stroke="#fff" stroke-width="8" fill="none"/></g><circle cx="320" cy="70" r="34" fill="#ffd23f"/>',
+  design:'<g><rect x="60" y="60" width="130" height="170" rx="10" fill="#fff"/><circle cx="125" cy="120" r="34" fill="#ffd23f"/><path d="M72 210l45-55 30 30 20-20 15 45z" fill="var(--c)"/></g><g><rect x="215" y="110" width="130" height="90" rx="16" fill="#2b2d42"/><circle cx="280" cy="155" r="30" fill="#fff"/><circle cx="280" cy="155" r="17" fill="var(--c)"/></g>',
+  food:'<g><ellipse cx="200" cy="185" rx="140" ry="70" fill="#fff"/><ellipse cx="200" cy="180" rx="100" ry="46" fill="#f3e3c3"/><circle cx="165" cy="175" r="30" fill="var(--c)"/><circle cx="220" cy="165" r="26" fill="#e9a23b"/><circle cx="240" cy="195" r="20" fill="#3f9b52"/></g><g stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"><path d="M165 100q-18-22 0-45M205 100q-18-22 0-45M245 100q-18-22 0-45"/></g>',
+  calendar:'<g><rect x="90" y="60" width="220" height="180" rx="18" fill="#fff"/><rect x="90" y="60" width="220" height="46" rx="18" fill="var(--c)"/><path d="M125 140h24m38 0h24m38 0h24M125 180h24m38 0h24M125 215h24" stroke="#c7cad6" stroke-width="18"/></g><g><circle cx="300" cy="220" r="40" fill="#3f9b52"/><path d="M282 220l13 14 25-28" stroke="#fff" stroke-width="9" fill="none"/></g>',
+  church:'<circle cx="320" cy="70" r="36" fill="#ffd23f"/><g><path d="M110 250V140l90-65 90 65v110z" fill="#fff"/><path d="M200 75V25M180 45h40" stroke="#2b2d42" stroke-width="9"/><path d="M175 250v-55a25 25 0 0150 0v55z" fill="var(--c)"/><circle cx="200" cy="135" r="17" fill="var(--c)"/></g><path d="M0 250q200-30 400 0v50H0z" fill="#6bbf73"/>',
+  school:'<g><rect x="70" y="120" width="260" height="130" fill="#fff"/><path d="M55 125l145-70 145 70z" fill="var(--c)"/><path d="M110 160h40v35h-40zM250 160h40v35h-40zM180 190h40v60h-40z" fill="#2b2d42"/></g><g><path d="M200 55V20h45l-10 12 10 12h-45" fill="#ffd23f" stroke="#2b2d42" stroke-width="4"/></g><path d="M0 248h400v52H0z" fill="#6bbf73"/>',
+  charity:'<g><path d="M200 185C90 120 130 45 200 100c70-55 110 20 0 85z" fill="#fff"/></g><g><rect x="120" y="190" width="160" height="65" rx="10" fill="#c99b5f"/><path d="M200 190v65" stroke="#fff" stroke-width="14"/></g><circle cx="70" cy="90" r="24" fill="#ffd23f"/>'
+};
+const MASCOT = '<svg class="mascot" viewBox="0 0 100 140"><g stroke="#222" stroke-width="3"><rect x="20" y="25" width="60" height="100" rx="30" fill="#ffd23f"/><path d="M78 80q20-5 18-35" fill="none" stroke-width="8" stroke-linecap="round"/></g><circle cx="39" cy="60" r="6"/><circle cx="62" cy="60" r="6"/><path d="M36 80q14 16 28 0" fill="none" stroke="#222" stroke-width="3"/></svg>';
+
+const T = [
+ {id:'business',name:'Business',c:'#3b5bdb',art:'office',brand:'Northpeak Consulting',nav:['Services','Reviews','Contact'],tag:'Business consulting',head:'Grow your business with confidence',text:'Practical advice and support for small companies, from planning to daily work.',cta:'Free consultation',title:'What we do',items:[['📊','Planning','','A clear plan with goals you can measure.'],['🤝','Support','','A named adviser who knows your business.'],['📈','Marketing','','Reach more customers in your area.']],quote:'They made our next step clear and simple.'},
+ {id:'store',name:'Online store',c:'#d9480f',art:'shop',brand:'Basket & Co',nav:['Products','Reviews','Contact'],tag:'New season',head:'Everyday style, delivered home',text:'Browse, add to cart and pay online. Track your order until it arrives.',cta:'Shop now',title:'Popular this week',items:[['👟','Running shoes','₹1,499','Light and comfortable.'],['🎒','Backpack','₹899','Room for a laptop and more.'],['⌚','Smart watch','₹2,299','Steps, calls and reminders.']],quote:'Ordering was easy and it came in two days.'},
+ {id:'portfolio',name:'Portfolio',c:'#7048e8',art:'design',brand:'Studio Mira',nav:['Work','Reviews','Contact'],tag:'Designer and photographer',head:'Pictures and design that tell your story',text:'A clean place to show your best work and get new enquiries.',cta:'Hire me',title:'Selected work',items:[['📷','Wedding stories','','Natural, relaxed photography.'],['✏️','Brand identity','','Logos and colours for new shops.'],['🎬','Short films','','Videos for events and products.']],quote:'The work looked even better than we imagined.'},
+ {id:'restaurant',name:'Restaurant',c:'#c92a2a',art:'food',brand:'Spice Garden',nav:['Menu','Reviews','Book'],tag:'Family restaurant',head:'Home-style food, cooked fresh',text:'See the menu, find us and reserve a table in a few taps.',cta:'Book a table',title:'From our menu',items:[['🥞','Masala dosa','₹90','Crisp, with chutney and sambar.'],['🍛','Veg meals','₹140','A full plate, served hot.'],['🍮','Payasam','₹60','Sweet and creamy.']],quote:'Tastes like home. We come every week.'},
+ {id:'booking',name:'Booking',c:'#0c8599',art:'calendar',brand:'CarePoint Clinic',nav:['Times','Reviews','Contact'],tag:'Appointments online',head:'Book your visit in one minute',text:'Pick a day and time. Get a reminder so you never miss it.',cta:'Choose a time',title:'Available today',items:[['🌅','Morning','9–12','6 slots open.'],['☀️','Afternoon','1–4','3 slots open.'],['🌆','Evening','5–8','4 slots open.']],quote:'No more waiting in a long queue.'},
+ {id:'church',name:'Church',c:'#5f3dc4',art:'church',brand:'Grace Fellowship',nav:['Services','Stories','Visit'],tag:'You are welcome',head:'A place to belong and be prayed for',text:'Service times, sermons and prayer requests, all in one place.',cta:'Plan your visit',title:'Join us',items:[['⛪','Sunday worship','9 AM','Praise, prayer and the Word.'],['🙏','Prayer meeting','Fri 7 PM','Bring your requests.'],['🎙','Sermons','Online','Watch any time.']],quote:'We felt at home from the first Sunday.'},
+ {id:'school',name:'School',c:'#2b8a3e',art:'school',brand:'Sunrise Academy',nav:['Courses','Parents','Contact'],tag:'Admissions open',head:'Where children love to learn',text:'Courses, notices and results for students and parents.',cta:'Apply now',title:'Our programmes',items:[['🧸','Primary','I–V','Strong basics through activities.'],['🔬','Middle','VI–VIII','Science labs and projects.'],['🎓','High school','IX–XII','Exam preparation and guidance.']],quote:'The teachers know every child by name.'},
+ {id:'charity',name:'Charity',c:'#087f5b',art:'charity',brand:'Helping Hands',nav:['Projects','Stories','Donate'],tag:'Together we can',head:'Small gifts, real change',text:'Show your projects, share the impact and receive support online.',cta:'Donate',title:'Where your gift goes',items:[['🍲','Meals','₹500','Food for a family for a week.'],['📚','School kits','₹800','Books and a bag for one child.'],['🏥','Health camps','₹1,000','Check-ups for the elderly.']],quote:'I can see exactly how my gift helped.'}
+];
+const STYLES = [['normal','Normal'],['animated','Animated'],['cartoon','Cartoon'],['dark','Dark']];
+
+// To use a real photo, save photos/<id>.jpg and add the id here, e.g. 'restaurant'
+const PHOTOS = [];
+function site(t, cls){
+  return `<div class="site ${cls}" style="--c:${t.c}">
+  <div class="nav"><div class="logo"><i></i>${t.brand}</div><ul>${t.nav.map((n,i)=>`<li data-go="${['items','quote','form'][i]}">${n}</li>`).join('')}</ul></div>
+  <div class="hero"><div><small>${t.tag}</small><h2>${t.head}</h2><p>${t.text}</p><span class="b" data-go="form">${t.cta}</span><span class="b ghost" data-go="items">Learn more</span></div>
+    <div class="pic"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${S[t.art]}</svg>${PHOTOS.includes(t.id) ? `<img src="photos/${t.id}.jpg" alt="">` : ''}${MASCOT}</div></div>
+  <div class="sec alt" data-sec="items"><h3>${t.title}</h3><div class="cols">${t.items.map(([e,h,p,d])=>`<div class="box"><div class="art">${e}</div><div class="t"><h4>${h}<em>${p}</em></h4><p>${d}</p></div></div>`).join('')}</div></div>
+  <div class="sec" data-sec="quote"><blockquote class="quote">★★★★★<br>“${t.quote}”<footer>Sample review</footer></blockquote></div>
+  <div class="sec alt" data-sec="form"><h3>Get in touch</h3><div class="form"><span>Your name</span><span>Phone number</span><span>Message</span><span class="b">${t.cta}</span></div></div>
+  <div class="foot"><b>${t.brand}</b><span>Sample website · all names and prices are examples</span></div></div>`;
+}
+
+const $ = id => document.getElementById(id);
+let cur = T[0], style = 0;
+const chosen = new Set();
+
+T.forEach(t => {
+  const b = document.createElement('button');
+  b.className = 'tile';
+  b.innerHTML = `<div class="thumb" aria-hidden="true">${site(t,'')}</div><strong>${t.name} website</strong><span>${t.text}</span>`;
+  b.onclick = () => { cur = t; style = 0; document.body.classList.add('viewing'); render(); $('stage').scrollTop = 0; };
+  $('grid').append(b);
+});
+function fit(){ document.querySelectorAll('.thumb').forEach(th => { if (th.clientWidth) th.firstElementChild.style.transform = `scale(${th.clientWidth/900})`; }); }
+addEventListener('resize', fit); fit();
+
+function render(){
+  $('frame').innerHTML = site(cur, STYLES[style][0]);
+  [...$('styles').children].forEach((b,i) => b.setAttribute('aria-pressed', i === style));
+}
+STYLES.forEach(([,label], i) => {
+  const b = document.createElement('button');
+  b.textContent = label; b.style.marginRight = '6px';
+  b.onclick = () => { style = i; render(); };
+  $('styles').append(b);
+});
+$('frame').onclick = e => {
+  const go = e.target.closest('[data-go]');
+  if (go) $('frame').querySelector(`[data-sec="${go.dataset.go}"]`).scrollIntoView();
+};
+$('device').onclick = () => $('device').setAttribute('aria-pressed', $('frame').classList.toggle('phone'));
+
+function home(){ document.body.classList.remove('viewing'); fit(); showList(); }
+function showList(){
+  $('bar').hidden = !chosen.size;
+  $('list').textContent = 'My choice: ' + [...chosen].join(', ');
+}
+$('back').onclick = home;
+$('want').onclick = () => { chosen.add(`${cur.name} (${STYLES[style][1]})`); home(); };
+$('clear').onclick = () => { chosen.clear(); showList(); };
+const message = () => 'Hello, I would like this website:\n' + [...chosen].map(c => '• ' + c).join('\n');
+$('send').onclick = () => { $('send').href = `https://wa.me/${MY_WHATSAPP}?text=${encodeURIComponent(message())}`; };
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(message()); $('copy').textContent = 'Copied'; }
+  catch { $('list').textContent = message(); }
+};
+</script>
+</body>
+</html>
