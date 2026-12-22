@@ -129,13 +129,77 @@
   .acts{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
   table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92rem}td,th{padding:6px 4px;border-bottom:1px solid #eee;text-align:right}td:first-child,th:first-child{text-align:left}
   @media print{body>*:not(dialog){display:none!important}dialog{position:static;width:100%;max-height:none}.acts,.steps{display:none}}
+
+  /* Front page */
+  #home{max-width:1180px}
+  .top{position:relative;overflow:hidden;border-radius:26px;padding:clamp(28px,6vw,64px);color:#fff;margin-bottom:22px;background:linear-gradient(120deg,#1b1464,#6a2cf0,#ff4f7b,#1b1464);background-size:300% 100%;animation:flow 12s linear infinite}
+  .top h1,.top p{color:#fff;position:relative}.top p{opacity:.92;max-width:52ch}
+  .top::before,.top::after{content:"";position:absolute;width:220px;height:220px;border-radius:40% 60% 55% 45%;background:#ffffff1f;right:-40px;top:-60px;animation:spin 14s linear infinite}
+  .top::after{width:130px;height:130px;right:22%;top:auto;bottom:-60px;animation-direction:reverse}
+  .counts{display:flex;gap:26px;margin-top:18px;position:relative;flex-wrap:wrap}.counts b{font-size:1.9rem;display:block}
+  #search{width:100%;padding:13px 20px;border-radius:40px;border:1px solid #d5d7e0;margin-bottom:12px;background:#fff}
+  #cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .tile{animation:in .5s both}.tile[hidden]{display:none}
+  @keyframes flow{to{background-position:300% 0}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes sweep{0%,55%{left:-60%}100%{left:130%}}
+
+  /* Animated buttons */
+  button,#send,.site .b,.site .cartbtn{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.3,1.8,.5,1),box-shadow .25s}
+  button:hover,#send:hover,.site .b:hover,.site .cartbtn:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 10px 22px #0000002e}
+  button:active,.site .b:active{transform:scale(.94)}
+  .tile:hover{transform:translateY(-6px)}
+  .primary::after,.site .b::after,.site .add::after,[aria-pressed="true"]::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff80,transparent);transform:skewX(-20deg);animation:sweep 2.8s ease-in-out infinite;pointer-events:none}
+  .site .b:not(.ghost),.site .add,.site .cartbtn,.primary,[aria-pressed="true"]{background-image:linear-gradient(110deg,var(--c,#4c5ff0),#a445f0,var(--c,#4c5ff0));background-size:220% 100%;animation:flow 4s linear infinite;border-color:transparent;color:#fff}
+  .site .add::before{content:"＋ "}
+  .site .b:not(.ghost)::before{content:"";display:inline-block;width:0}
+  .site .b:not(.ghost):hover::before{content:"➜";width:1.4em}
+  #styles{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:6px 2px}
+  #styles button{flex:none;border-radius:30px}
+
+  /* More styles */
+  .graphic{--soft:#fff1d6;--line:#111;--r:0px}
+  .graphic .hero::after{background:linear-gradient(115deg,var(--c) 0 48%,transparent 48.2%)}
+  .graphic .hero h2{text-transform:uppercase}.graphic .hero small{background:#111;border-radius:0}
+  .graphic .sec.alt{background:var(--soft) radial-gradient(color-mix(in srgb,var(--c) 30%,transparent) 2px,transparent 2px) 0 0/22px 22px}
+  .graphic .box{border:3px solid #111;box-shadow:10px 10px 0 var(--c)}.graphic .b,.graphic .add{border-radius:0}
+  .glass{--line:#ffffff55;--fg:#fff;--mute:#e4e4f5;background:linear-gradient(135deg,#1d2671,var(--c),#c33764)}
+  .glass .box,.glass .form span{background:#ffffff1f;backdrop-filter:blur(12px)}
+  .glass .sec.alt{background:#0000001f}.glass .stats b,.glass .box h4 em{color:#ffe27a}
+  .neon{--bg:#05060d;--soft:#090b17;--fg:#eafcff;--mute:#9fb3c8;--line:#1ef0ff55}
+  .neon .hero h2{text-shadow:0 0 8px #1ef0ff,0 0 24px #ff2bd6;animation:flicker 3s infinite}
+  .neon .box{border:2px solid #1ef0ff;box-shadow:0 0 18px #1ef0ff66,inset 0 0 14px #ff2bd633}
+  .neon .stats b,.neon .box h4 em,.neon .logo{color:#1ef0ff;text-shadow:0 0 10px #1ef0ff}
+  .neon .b:not(.ghost),.neon .add,.neon .cartbtn{box-shadow:0 0 16px #ff2bd6}
+  @keyframes flicker{50%{opacity:.82}}
+  .elegant{--bg:#fbf8f2;--soft:#f3ede1;--line:#d8c9a8;--r:4px;font-family:Georgia,"Times New Roman",serif}
+  .elegant .hero .copy{text-align:center;margin:auto}.elegant .hero::after{background:#1a140b99}
+  .elegant .hero small{background:none;border:1px solid #e6c982;color:#e6c982;letter-spacing:.3em}
+  .elegant .hero h2{font-weight:400;font-style:italic}.elegant .stats b,.elegant .box h4 em{color:#9a7b35}
+  .minimal{--soft:#fff;--line:#eee;--r:0px}
+  .minimal .hero{color:#111;background:#fff;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  .minimal .hero::after{display:none}.minimal .hero>img{position:static;order:2;height:100%}
+  .minimal .hero p{color:#666}.minimal .hero .b.ghost{color:#111;border-color:#ddd}.minimal .hero small{background:none;color:var(--c);padding:0}
+  .minimal .box{border:0;box-shadow:none}
+  .retro{--bg:#f4e3c1;--soft:#e9cf9b;--fg:#3b2414;--mute:#6d4c33;--line:#3b2414;--r:28px;font-family:"Courier New",monospace}
+  .retro .hero>img{filter:sepia(.75) contrast(1.1)}
+  .retro .hero::after{background:repeating-linear-gradient(0deg,#3b241466 0 2px,#3b241499 2px 5px)}
+  .retro .box{border:3px double #3b2414}.retro .box .art img{filter:sepia(.6)}
+  .retro .stats b,.retro .box h4 em,.retro .logo{color:#a4431d}
+  @container (max-width:640px){.minimal .hero{grid-template-columns:1fr}.graphic .hero::after{background:color-mix(in srgb,var(--c) 75%,transparent)}}
+  @media(prefers-reduced-motion:reduce){*::after,*::before{animation:none!important}}
 </style>
 </head>
 <body>
 
 <main id="home">
-  <h1>Website showroom</h1>
-  <p>Open any sample to see it as a full website. Choose the look you like and tell us.</p>
+  <div class="top">
+    <h1>Website showroom</h1>
+    <p>Open any sample to see it as a full website. Pick a style, try the cart and bill, then tell us what you like.</p>
+    <div class="counts"><span><b id="ntypes"></b>website types</span><span><b id="nstyles"></b>styles</span><span><b>3</b>step checkout</span></div>
+  </div>
+  <input id="search" type="search" placeholder="Search: hotel, gym, salon…" aria-label="Search website types">
+  <div id="cats" role="group" aria-label="Category"></div>
   <div id="grid"></div>
 </main>
 
@@ -206,7 +270,37 @@ const T = [
  {id:'charity',name:'Charity',c:'#087f5b',art:'charity',brand:'Helping Hands',nav:['Projects','Stories','Donate'],tag:'Together we can',head:'Small gifts, real change',text:'Show your projects, share the impact and receive support online.',cta:'Donate',title:'Where your gift goes',items:[['','Family meals','','Food for a family for a week.'],['','School kit','','Books and supplies for one child.'],['','Health camp','','Check-ups for the elderly.']],
   quote:'I can see exactly how my gift helped.'}
 ];
-const STYLES = [['normal','Normal'],['animated','Animated'],['cartoon','Cartoon'],['dark','Dark']];
+// More types: id, name, colour, brand, headline, button, section title, items, prices, tax %, item button, photos
+[
+ ['realestate','Real estate','#0f766e','Keystone Homes','Find the home you love','View homes','Featured properties',['Farm house','Waterfront villa','Wooden cottage'],[50000,75000,40000],0,'Book visit',['nature-landscape_WFDXMBT95L','farm-house_FIROD12FGZ','dock-harbor_O05NCMZMZJ','wood-ceiling_NOSHYZY19X']],
+ ['travel','Travel agency','#0369a1','BlueSky Tours','Holidays made simple','See packages','Popular trips',['Beach holiday','Bridge city tour','Jungle adventure'],[14999,11999,9999],5,'Book trip',['mountain-nature_GKXSAHXHOS','sand-beach_WY85MZFCDN','bridge-water_ZWKZNF3OQW','adventure-jungle_XPEY4PKBUD']],
+ ['hotel','Hotel & resort','#92400e','Palm Court Resort','Stay, relax, repeat','See rooms','Rooms and stays',['Deluxe room','Sunset suite','Family room'],[3500,6500,5000],12,'Reserve',['resort-pool_7L59PVXGJN','bed-lighting_QCNTAJYHGG','sunset-infinity_HJXKE7B6E9','mom-daughter_3R2MSVMHPD']],
+ ['gym','Gym & fitness','#dc2626','IronPeak Fitness','Stronger starts today','See plans','Memberships',['Monthly plan','Quarterly plan','Yearly plan'],[1200,3200,10000],18,'Join',['woman-stretch_SA9AYQ75FW','sneakers-weights_DAVLOF8C3R','fitness-weights_FVUO0YIMKH','fitness-weights_9FOM4OTWR9']],
+ ['salon','Beauty salon','#be185d','Glow Studio','Look good, feel great','Our services','Services',['Facial care','Makeup session','Bridal styling'],[800,1500,6000],18,'Book',['makeup-brush_K00RNBNJGC','makeup-flatlay_J2R3UTFJVN','woman-makeup_6MPJMM8QPE','woman-model_AG5WQLL0ED']],
+ ['wedding','Wedding planner','#a21caf','Forever Events','Your day, beautifully planned','See packages','Wedding packages',['Classic','Premium','Grand'],[50000,120000,250000],18,'Choose',['bride-wedding_DH3Q0SRGCM','bride-wedding_FTCMBEKZEF','wedding-flowers_CXIZZGWRZD','wedding-gown_U4O6ICQKL1']],
+ ['matrimony','Matrimony','#9f1239','TwoHearts Matrimony','Find your life partner','Register free','Membership plans',['Basic','Silver','Gold'],[500,1500,3000],18,'Subscribe',['senior-couple_CUVC2INVAV','senior-couple_CA95VVKOAN','senior-couple_KRVOTHQUAO','senior-couple_AGFQZGRJBC']],
+ ['bakery','Bakery','#b45309','Golden Crust','Baked fresh every morning','Order now','From the oven',['Butter buns','Soft rolls','Country bread'],[60,80,120],5,'Add to order',['bread-tomatoes_MWXADD0GIB','breadrolls-baked_2GJGD44S5F','breadrolls-bread_B79FSN7YOU','bread-food_46VCPZQ87W']],
+ ['grocery','Grocery store','#15803d','Green Basket','Fresh to your door','Shop now','Fresh today',['Bruschetta kit','Salad bowl','Cooking veggies'],[180,120,150],0,'Add to cart',['fresh-ingredients_Z0ARDWBQJH','healthy-food_XX4CZQJUXY','salad-vegetables_GZVTAYNHG5','vegetables-cooking_PPYZZJ9OXK']],
+ ['furniture','Furniture','#78350f','Oak & Home','Comfort for every room','Browse','Best sellers',['Rustic chair','Bedroom set','Balcony set'],[4500,28000,9000],18,'Add to cart',['room-interior_WKMVXACB6C','chair-rustic_DFXZOPLFUU','bed-bedroom_NNZ04PGNFD','balcony-apartment_UM8CIPCXHR']],
+ ['electronics','Electronics','#1d4ed8','Volt Store','Smart gadgets, fair prices','Shop gadgets','New arrivals',['Headphones','Smartphone','Laptop'],[2499,14999,45999],18,'Add to cart',['top-workspace_95I2IUOQ8A','headphones-desk_KKOQ2ZWHO1','desk-phone_EXICURVOSX','laptop-typing_YBKJ1G35EX']],
+ ['car','Car service & sales','#b91c1c','Torque Motors','Drive with confidence','Our services','Services',['Full service','Detailing','Inspection'],[3500,2000,800],18,'Book',['luxury-car_KADJ2NKMYQ','car-auto_AQPI3EKZ9E','auto-headlight_KEPSFKGIL9','car-dashboard_LQAOB9JBAR']],
+ ['law','Law firm','#334155','Sterling Legal','Clear advice you can trust','Consult us','Practice areas',['Property law','Company law','Documentation'],[2000,3000,1500],18,'Book consult',['dome-architecture_MCAHHV41LZ','architecture-column_01VGNXPYYL','dome-architecture_7Z9QKQ0U5A','dictionary-page_7NBP2AUKA0']],
+ ['construction','Construction','#c2410c','BuildRight','We build it to last','Get a quote','Our work',['Site survey','Home plan','Renovation'],[5000,15000,50000],18,'Request',['building-skyscraper_F0US5C4SBJ','pedestrian-walkway_6BE5VXMXO4','bridge-river_ZXTXWE1DVC','metal-texture_JDARIGGPER']],
+ ['interior','Interior design','#6d28d9','Nest Interiors','Spaces that feel like you','See designs','Design services',['Living room','Stairs and halls','Home office'],[25000,18000,15000],18,'Enquire',['modern-room_OVS9624CIO','wood-interior_THL5OC7QEA','modern-concrete_GNGO0JPPTH','laptop-apple_DT4AR42MPF']],
+ ['events','Event management','#7e22ce','Spark Events','Parties people remember','Plan an event','Packages',['Reception','Dinner party','DJ night'],[15000,20000,12000],18,'Book',['champagne-party_OS989CI8D6','wine-glass_LQLEJP0M0T','dj-record_ZSOYMYCJAZ','dj-sound_FDQ2LRMDBP']],
+ ['courses','Online courses','#4338ca','SkillSpring','Learn from anywhere','See courses','Top courses',['Spoken English','Computer basics','Writing skills'],[1999,2499,1499],18,'Enrol',['man-reading_M69PU1MIFU','man-reading_ZFXOL3SWUB','dictionary-page_7NBP2AUKA0','dictionary-page_NVBQASDOSF']],
+ ['blog','Blog & news','#0f172a','The Daily Note','Stories worth your time','Read now','Subscriptions',['Monthly','Half year','Yearly'],[99,499,899],0,'Subscribe',['laptop-flowers_W6SSVDCTXI','notebook-books_7LW16BU9FT','flatlay-journal_Z53N1JJ7JJ','frame-mockup_967F9FWWN0']],
+ ['farm','Farm & agriculture','#3f6212','Meadow Farms','From our fields to you','Our produce','Order from the farm',['Dairy pack','Wool bundle','Farm visit'],[250,900,300],0,'Order',['goats-beautiful_SMGCFUMPM3','cows-field_RSYJJHO8QA','curious-sheep_QNQ5HNPDTJ','grass-field_DQKJ8BFT45']],
+ ['pet','Pet care','#ea580c','Happy Paws','Care your pet deserves','Book care','Pet services',['Grooming','Vet check','Day care'],[600,500,400],18,'Book',['smilingdog-dog_VKVXXGZONA','boxerdog-portrait_KBZCTLSNWU','dog-sad_2SQMYBPQGK','dog-dogowner_XJ76RLS1FI']],
+ ['jewellery','Jewellery','#854d0e','Aura Jewels','Shine on every occasion','View designs','Collections',['Diamond ring','Wedding bands','Gold rings'],[32000,24000,18000],3,'Add to cart',['engagement-ring_V4FAD9T5UZ','engagement-ring_V4FAD9T5UZ','wedding-rings_C1ZAW5IMSC','marriage-weddingrings_IDDL2CVSRC']],
+ ['taxi','Taxi & transport','#a16207','QuickRide','A cab in minutes','Book a ride','Ride options',['City ride','Airport drop','Day rental'],[250,800,2200],5,'Book',['newyork-yellow_FVB1LEZUEB','taxi-city_UEIBDBLQHP','city-street_ESBMITFJBX','city-buildings_ZLDJTMJNRK']]
+].forEach(([id,name,c,brand,head,cta,title,names,prices,tax,verb,pics])=>{
+  T.push({id,name,c,brand,head,cta,title,nav:['Services','Reviews','Contact'],tag:name,text:`${head}. Browse, choose and order online in a few taps.`,
+    items:names.map(n=>['',n,'','Sample description of this offer.']),quote:'Easy to use and very helpful.'});
+  PICS[id]=pics; SHOP[id]=[verb,tax,prices,['500+|Customers','10 yrs|Experience','4.8★|Rating']];
+});
+const CATS = {Shops:'store restaurant bakery grocery furniture electronics jewellery farm',Services:'booking salon gym car law pet taxi construction interior',Events:'wedding events matrimony travel hotel',Business:'business portfolio realestate blog',Community:'church school charity courses'};
+const STYLES = [['normal','Normal'],['animated','Animated'],['cartoon','Cartoon'],['graphic','Graphic'],['glass','Glass'],['neon','Neon'],['elegant','Elegant'],['minimal','Minimal'],['retro','Retro'],['dark','Dark']];
 
 const money = n => '₹' + n.toLocaleString('en-IN');
 function site(t, cls){
@@ -254,20 +348,38 @@ const chosen = new Set();
 T.forEach(t => {
   const b = document.createElement('button');
   b.className = 'tile';
-  b.innerHTML = `<div class="thumb" aria-hidden="true">${site(t,'')}</div><strong>${t.name} website</strong><span>${t.text}</span>`;
+  b.dataset.id = t.id;
+  b.innerHTML = `<div class="thumb" aria-hidden="true">${site(t,'').replaceAll('<img ','<img loading="lazy" ')}</div><strong>${t.name} website</strong><span>${t.text}</span>`;
   b.onclick = () => { cur = t; style = 0; document.body.classList.add('viewing'); render(); $('stage').scrollTop = 0; };
   $('grid').append(b);
 });
 function fit(){ document.querySelectorAll('.thumb').forEach(th => { if (th.clientWidth) th.firstElementChild.style.transform = `scale(${th.clientWidth/900})`; }); }
 addEventListener('resize', fit); fit();
 
+let cat = 'All';
+function filter(){
+  const q = $('search').value.trim().toLowerCase();
+  [...$('grid').children].forEach(el => {
+    const t = T.find(x => x.id === el.dataset.id);
+    el.hidden = !((cat === 'All' || CATS[cat].split(' ').includes(t.id)) && (t.name+' '+t.brand).toLowerCase().includes(q));
+  });
+  fit();
+}
+['All', ...Object.keys(CATS)].forEach((c,i) => {
+  const b = document.createElement('button');
+  b.textContent = c; b.setAttribute('aria-pressed', !i);
+  b.onclick = () => { cat = c; [...$('cats').children].forEach(x => x.setAttribute('aria-pressed', x === b)); filter(); };
+  $('cats').append(b);
+});
+$('search').oninput = filter;
+$('ntypes').textContent = T.length; $('nstyles').textContent = STYLES.length;
 function render(){
   $('frame').innerHTML = site(cur, STYLES[style][0]);
   [...$('styles').children].forEach((b,i) => b.setAttribute('aria-pressed', i === style));
 }
 STYLES.forEach(([,label], i) => {
   const b = document.createElement('button');
-  b.textContent = label; b.style.marginRight = '6px';
+  b.textContent = label;
   b.onclick = () => { style = i; render(); };
   $('styles').append(b);
 });
