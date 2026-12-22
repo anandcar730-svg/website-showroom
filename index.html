@@ -83,11 +83,52 @@
   @keyframes bob{50%{transform:translateY(-7px)}}
   @keyframes beat{50%{transform:scale(1.06)}}
   .thumb .site *{animation:none!important}
+  .thumb .hero{min-height:440px}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#stage{scroll-behavior:auto}}
 
   #bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #d5d7e0;padding:12px 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
   #bar[hidden]{display:none}
   #list{flex:1;min-width:200px}
+
+  /* Photo hero, cards, cart */
+  .site{position:relative}
+  .nav{gap:14px}.cartbtn{background:var(--c);color:#fff;border-radius:30px;padding:6px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .hero{display:block;position:relative;min-height:max(440px,48cqw);padding:0;color:#fff;overflow:hidden;background:#20222d}
+  .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0c14e6 0%,#0b0c14a8 45%,#0b0c1430 100%)}
+  .hero .copy{position:relative;z-index:1;padding:9cqw 6cqw;max-width:720px}
+  .hero small{color:#fff;background:var(--c);padding:5px 12px;border-radius:20px}
+  .hero h2{margin-top:18px}.hero p{color:#e8e9f2}
+  .hero .b.ghost{color:#fff;border-color:#ffffff88}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:26px 6cqw;gap:10px;border-bottom:1px solid var(--line)}
+  .stats b{display:block;font-size:clamp(1.2rem,3.4cqw,2rem);color:var(--c)}.stats span{color:var(--mute);font-size:.85rem}
+  .box{box-shadow:0 10px 30px #0000000f;display:flex;flex-direction:column}
+  .box .art{height:200px;overflow:hidden;display:block}.box .art img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+  .box:hover .art img{transform:scale(1.07)}
+  .box div.t{flex:1;display:flex;flex-direction:column;gap:6px}
+  .box .add{margin-top:auto;background:var(--c);color:#fff;border-color:var(--c);font-weight:700;border-radius:30px}
+  .mascot{position:absolute;z-index:1;right:4%;bottom:0;width:20%;height:60%}
+  .cartoon .hero{border:0}.cartoon .b,.cartoon .box{box-shadow:5px 5px 0 #222}
+  .animated .hero>img{animation:zoom 14s ease-in-out infinite alternate}
+  .animated .hero .copy>*{animation:in .8s both}.animated .hero .copy>p{animation-delay:.2s}
+  @keyframes zoom{to{transform:scale(1.14)}}
+  @container (max-width:640px){.mascot{display:none!important}.hero::after{background:#0b0c14b0}}
+
+  dialog{margin:auto;width:min(560px,94vw);max-height:92vh;border:0;border-radius:18px;padding:22px;color:#17181f}
+  dialog::backdrop{background:#0009}
+  .steps{display:flex;gap:6px;margin-bottom:16px;font-size:.8rem;color:#8a8ea0}
+  .steps span{flex:1;border-top:4px solid #e3e4ec;padding-top:4px}.steps span.on{border-color:#4c5ff0;color:#17181f;font-weight:700}
+  .line{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee}
+  .line img{width:56px;height:44px;object-fit:cover;border-radius:8px}.line div{flex:1}
+  .line button{padding:2px 10px}
+  .sum{display:flex;justify-content:space-between;padding:4px 0}.sum.total{font-weight:800;font-size:1.15rem;border-top:2px solid #17181f;margin-top:6px}
+  dialog label{display:block;font-size:.85rem;color:#63677a;margin-top:10px}
+  dialog input[type=text],dialog input:not([type]){width:100%;border:1px solid #d5d7e0;border-radius:10px;padding:9px 12px}
+  .pay{display:flex;gap:10px;align-items:center;border:1px solid #d5d7e0;border-radius:10px;padding:12px;margin-top:8px;color:#17181f;font-size:1rem}
+  .note{background:#fff6da;border-radius:10px;padding:10px 12px;font-size:.85rem;margin-top:12px}
+  .acts{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92rem}td,th{padding:6px 4px;border-bottom:1px solid #eee;text-align:right}td:first-child,th:first-child{text-align:left}
+  @media print{body>*:not(dialog){display:none!important}dialog{position:static;width:100%;max-height:none}.acts,.steps{display:none}}
 </style>
 </head>
 <body>
@@ -109,6 +150,8 @@
   <div id="stage"><div id="frame"></div></div>
 </div>
 
+<dialog id="shop" aria-label="Cart and checkout"></dialog>
+
 <div id="bar" hidden>
   <div id="list" aria-live="polite"></div>
   <button id="clear">Clear</button>
@@ -120,44 +163,90 @@
 // PUT YOUR WHATSAPP NUMBER HERE: country code + number, digits only
 const MY_WHATSAPP = '';
 
-// Simple drawn scenes, 400 x 300
-const S = {
-  office:'<g><rect x="60" y="90" width="150" height="100" rx="10" fill="#fff"/><path d="M80 165l30-35 28 18 44-50" stroke="var(--c)" stroke-width="8" fill="none"/></g><g><circle cx="270" cy="130" r="30" fill="#f2b38b"/><rect x="232" y="162" width="76" height="90" rx="30" fill="var(--c)"/></g><rect x="30" y="220" width="340" height="16" rx="8" fill="#2b2d42"/>',
-  shop:'<g><path d="M80 110h100l10 130H70z" fill="#fff"/><path d="M105 125V95a25 25 0 0150 0v30" stroke="#2b2d42" stroke-width="8" fill="none"/></g><g><rect x="215" y="140" width="110" height="100" rx="12" fill="var(--c)"/><path d="M245 155v-25a25 25 0 0150 0v25" stroke="#fff" stroke-width="8" fill="none"/></g><circle cx="320" cy="70" r="34" fill="#ffd23f"/>',
-  design:'<g><rect x="60" y="60" width="130" height="170" rx="10" fill="#fff"/><circle cx="125" cy="120" r="34" fill="#ffd23f"/><path d="M72 210l45-55 30 30 20-20 15 45z" fill="var(--c)"/></g><g><rect x="215" y="110" width="130" height="90" rx="16" fill="#2b2d42"/><circle cx="280" cy="155" r="30" fill="#fff"/><circle cx="280" cy="155" r="17" fill="var(--c)"/></g>',
-  food:'<g><ellipse cx="200" cy="185" rx="140" ry="70" fill="#fff"/><ellipse cx="200" cy="180" rx="100" ry="46" fill="#f3e3c3"/><circle cx="165" cy="175" r="30" fill="var(--c)"/><circle cx="220" cy="165" r="26" fill="#e9a23b"/><circle cx="240" cy="195" r="20" fill="#3f9b52"/></g><g stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"><path d="M165 100q-18-22 0-45M205 100q-18-22 0-45M245 100q-18-22 0-45"/></g>',
-  calendar:'<g><rect x="90" y="60" width="220" height="180" rx="18" fill="#fff"/><rect x="90" y="60" width="220" height="46" rx="18" fill="var(--c)"/><path d="M125 140h24m38 0h24m38 0h24M125 180h24m38 0h24M125 215h24" stroke="#c7cad6" stroke-width="18"/></g><g><circle cx="300" cy="220" r="40" fill="#3f9b52"/><path d="M282 220l13 14 25-28" stroke="#fff" stroke-width="9" fill="none"/></g>',
-  church:'<circle cx="320" cy="70" r="36" fill="#ffd23f"/><g><path d="M110 250V140l90-65 90 65v110z" fill="#fff"/><path d="M200 75V25M180 45h40" stroke="#2b2d42" stroke-width="9"/><path d="M175 250v-55a25 25 0 0150 0v55z" fill="var(--c)"/><circle cx="200" cy="135" r="17" fill="var(--c)"/></g><path d="M0 250q200-30 400 0v50H0z" fill="#6bbf73"/>',
-  school:'<g><rect x="70" y="120" width="260" height="130" fill="#fff"/><path d="M55 125l145-70 145 70z" fill="var(--c)"/><path d="M110 160h40v35h-40zM250 160h40v35h-40zM180 190h40v60h-40z" fill="#2b2d42"/></g><g><path d="M200 55V20h45l-10 12 10 12h-45" fill="#ffd23f" stroke="#2b2d42" stroke-width="4"/></g><path d="M0 248h400v52H0z" fill="#6bbf73"/>',
-  charity:'<g><path d="M200 185C90 120 130 45 200 100c70-55 110 20 0 85z" fill="#fff"/></g><g><rect x="120" y="190" width="160" height="65" rx="10" fill="#c99b5f"/><path d="M200 190v65" stroke="#fff" stroke-width="14"/></g><circle cx="70" cy="90" r="24" fill="#ffd23f"/>'
+// Photos: StockSnap.io, CC0 (free to use)
+const img = (id, w=960) => `https://cdn.stocksnap.io/img-thumbs/${w}w/${id}.jpg`;
+const PICS = {
+ business:['business-meeting_Z1ZIMB54UM','business-meeting_Z1ZIMB54UM','laptop-typing_YBKJ1G35EX','top-workspace_95I2IUOQ8A'],
+ store:['flatlay-beach_OGSC34NCFC','sneakers-jeans_BRDLQ22VO4','woman-hiking_VNZRUMO13J','woman-purse_LCGJSQAGNK'],
+ portfolio:['dslr-camera_W99LZXLCE2','marriage-weddingrings_IDDL2CVSRC','dslr-camera_W99LZXLCE2','man-camera_WCBSZOLB8B'],
+ restaurant:['outdoor-dining_KYBT3GW98V','pancakes-syrup_VD2NUQHVJS','food-yellow_YHITG5TYYU','fresh-rolls_YJIGVWFX9L'],
+ booking:['hospital-medical_GZWA3OWENX','medical-staff_YG98MVAAAF','dentist-orthodontist_YXEEJ34DKF','flatlay-spa_2HEUUNACGX'],
+ church:['church-interior_NLKKBIH0J3','church-building_1BTKPBVREM','man-reading_81RCDSN6SZ','book-wood_HYRNRUZTNY'],
+ school:['education-graduation_XAL3MIM3OC','home-education_MIBMHZB7QN','germ-disease_BKGJGBMHPM','people-men_3PQLBTZQPC'],
+ charity:['sisters-children_C3JWZLBWXS','healthy-food_XX4CZQJUXY','art-supplies_XE2TYU6SXO','medical-care_IKOJT0M8IO']
+};
+// [button label, tax %, prices, stats]
+const SHOP = {
+ business:['Choose plan',18,[4999,7999,9999],['250+|Clients','12 yrs|Experience','4.9★|Rating']],
+ store:['Add to cart',18,[1499,899,2299],['10k+|Orders','2 days|Delivery','4.8★|Rating']],
+ portfolio:['Book package',18,[25000,8000,15000],['300+|Projects','8 yrs|Experience','4.9★|Rating']],
+ restaurant:['Add to order',5,[120,180,150],['40+|Dishes','30 min|Delivery','4.7★|Rating']],
+ booking:['Book slot',0,[500,800,900],['15|Doctors','6 days|Open','4.8★|Rating']],
+ church:['Register',0,[600,150,350],['2|Sunday services','20+|Small groups','All|Welcome']],
+ school:['Pay fee',0,[18000,22000,26000],['900+|Students','55|Teachers','98%|Pass rate']],
+ charity:['Donate',0,[500,800,1000],['5k+|Meals','600|Children','30|Camps']]
 };
 const MASCOT = '<svg class="mascot" viewBox="0 0 100 140"><g stroke="#222" stroke-width="3"><rect x="20" y="25" width="60" height="100" rx="30" fill="#ffd23f"/><path d="M78 80q20-5 18-35" fill="none" stroke-width="8" stroke-linecap="round"/></g><circle cx="39" cy="60" r="6"/><circle cx="62" cy="60" r="6"/><path d="M36 80q14 16 28 0" fill="none" stroke="#222" stroke-width="3"/></svg>';
 
 const T = [
- {id:'business',name:'Business',c:'#3b5bdb',art:'office',brand:'Northpeak Consulting',nav:['Services','Reviews','Contact'],tag:'Business consulting',head:'Grow your business with confidence',text:'Practical advice and support for small companies, from planning to daily work.',cta:'Free consultation',title:'What we do',items:[['📊','Planning','','A clear plan with goals you can measure.'],['🤝','Support','','A named adviser who knows your business.'],['📈','Marketing','','Reach more customers in your area.']],quote:'They made our next step clear and simple.'},
- {id:'store',name:'Online store',c:'#d9480f',art:'shop',brand:'Basket & Co',nav:['Products','Reviews','Contact'],tag:'New season',head:'Everyday style, delivered home',text:'Browse, add to cart and pay online. Track your order until it arrives.',cta:'Shop now',title:'Popular this week',items:[['👟','Running shoes','₹1,499','Light and comfortable.'],['🎒','Backpack','₹899','Room for a laptop and more.'],['⌚','Smart watch','₹2,299','Steps, calls and reminders.']],quote:'Ordering was easy and it came in two days.'},
- {id:'portfolio',name:'Portfolio',c:'#7048e8',art:'design',brand:'Studio Mira',nav:['Work','Reviews','Contact'],tag:'Designer and photographer',head:'Pictures and design that tell your story',text:'A clean place to show your best work and get new enquiries.',cta:'Hire me',title:'Selected work',items:[['📷','Wedding stories','','Natural, relaxed photography.'],['✏️','Brand identity','','Logos and colours for new shops.'],['🎬','Short films','','Videos for events and products.']],quote:'The work looked even better than we imagined.'},
- {id:'restaurant',name:'Restaurant',c:'#c92a2a',art:'food',brand:'Spice Garden',nav:['Menu','Reviews','Book'],tag:'Family restaurant',head:'Home-style food, cooked fresh',text:'See the menu, find us and reserve a table in a few taps.',cta:'Book a table',title:'From our menu',items:[['🥞','Masala dosa','₹90','Crisp, with chutney and sambar.'],['🍛','Veg meals','₹140','A full plate, served hot.'],['🍮','Payasam','₹60','Sweet and creamy.']],quote:'Tastes like home. We come every week.'},
- {id:'booking',name:'Booking',c:'#0c8599',art:'calendar',brand:'CarePoint Clinic',nav:['Times','Reviews','Contact'],tag:'Appointments online',head:'Book your visit in one minute',text:'Pick a day and time. Get a reminder so you never miss it.',cta:'Choose a time',title:'Available today',items:[['🌅','Morning','9–12','6 slots open.'],['☀️','Afternoon','1–4','3 slots open.'],['🌆','Evening','5–8','4 slots open.']],quote:'No more waiting in a long queue.'},
- {id:'church',name:'Church',c:'#5f3dc4',art:'church',brand:'Grace Fellowship',nav:['Services','Stories','Visit'],tag:'You are welcome',head:'A place to belong and be prayed for',text:'Service times, sermons and prayer requests, all in one place.',cta:'Plan your visit',title:'Join us',items:[['⛪','Sunday worship','9 AM','Praise, prayer and the Word.'],['🙏','Prayer meeting','Fri 7 PM','Bring your requests.'],['🎙','Sermons','Online','Watch any time.']],quote:'We felt at home from the first Sunday.'},
- {id:'school',name:'School',c:'#2b8a3e',art:'school',brand:'Sunrise Academy',nav:['Courses','Parents','Contact'],tag:'Admissions open',head:'Where children love to learn',text:'Courses, notices and results for students and parents.',cta:'Apply now',title:'Our programmes',items:[['🧸','Primary','I–V','Strong basics through activities.'],['🔬','Middle','VI–VIII','Science labs and projects.'],['🎓','High school','IX–XII','Exam preparation and guidance.']],quote:'The teachers know every child by name.'},
- {id:'charity',name:'Charity',c:'#087f5b',art:'charity',brand:'Helping Hands',nav:['Projects','Stories','Donate'],tag:'Together we can',head:'Small gifts, real change',text:'Show your projects, share the impact and receive support online.',cta:'Donate',title:'Where your gift goes',items:[['🍲','Meals','₹500','Food for a family for a week.'],['📚','School kits','₹800','Books and a bag for one child.'],['🏥','Health camps','₹1,000','Check-ups for the elderly.']],quote:'I can see exactly how my gift helped.'}
+ {id:'business',name:'Business',c:'#3b5bdb',art:'office',brand:'Northpeak Consulting',nav:['Services','Reviews','Contact'],tag:'Business consulting',head:'Grow your business with confidence',text:'Practical advice and support for small companies, from planning to daily work.',cta:'Free consultation',title:'What we do',items:[['','Business plan','','A clear plan with goals you can measure.'],['','Office support','','A named adviser who knows your business.'],['','Digital marketing','','Reach more customers in your area.']],
+  quote:'They made our next step clear and simple.'},
+ {id:'store',name:'Online store',c:'#d9480f',art:'shop',brand:'Basket & Co',nav:['Products','Reviews','Contact'],tag:'New season',head:'Everyday style, delivered home',text:'Browse, add to cart and pay online. Track your order until it arrives.',cta:'Shop now',title:'Popular this week',items:[['','Canvas sneakers','','Light and comfortable.'],['','Trekking backpack','','Room for a long trip.'],['','Classic wrist watch','','Simple and elegant.']],
+  quote:'Ordering was easy and it came in two days.'},
+ {id:'portfolio',name:'Portfolio',c:'#7048e8',art:'design',brand:'Studio Mira',nav:['Work','Reviews','Contact'],tag:'Designer and photographer',head:'Pictures and design that tell your story',text:'A clean place to show your best work and get new enquiries.',cta:'Hire me',title:'Selected work',items:[['','Wedding stories','','Natural, relaxed photography.'],['','Product photos','','Sharp pictures for shops.'],['','Short films','','Videos for events and products.']],
+  quote:'The work looked even better than we imagined.'},
+ {id:'restaurant',name:'Restaurant',c:'#c92a2a',art:'food',brand:'Spice Garden',nav:['Menu','Reviews','Book'],tag:'Family restaurant',head:'Home-style food, cooked fresh',text:'See the menu, find us and reserve a table in a few taps.',cta:'Book a table',title:'From our menu',items:[['','Honey pancakes','','Soft and golden.'],['','Prawn rice bowl','','Served hot with herbs and lemon.'],['','Fresh spring rolls','','Crisp, with a tangy dip.']],
+  quote:'Tastes like home. We come every week.'},
+ {id:'booking',name:'Booking',c:'#0c8599',art:'calendar',brand:'CarePoint Clinic',nav:['Times','Reviews','Contact'],tag:'Appointments online',head:'Book your visit in one minute',text:'Pick a day and time. Get a reminder so you never miss it.',cta:'Choose a time',title:'Available today',items:[['','General check-up','','Meet a physician.'],['','Dental care','','Cleaning and check-up.'],['','Wellness therapy','','Relaxing treatment session.']],
+  quote:'No more waiting in a long queue.'},
+ {id:'church',name:'Church',c:'#5f3dc4',art:'church',brand:'Grace Fellowship',nav:['Services','Stories','Visit'],tag:'You are welcome',head:'A place to belong and be prayed for',text:'Service times, sermons and prayer requests, all in one place.',cta:'Plan your visit',title:'Join us',items:[['','Youth camp','','Two days of worship and fellowship.'],['','Fellowship lunch','','Share a meal after service.'],['','Study Bible','','From the church book table.']],
+  quote:'We felt at home from the first Sunday.'},
+ {id:'school',name:'School',c:'#2b8a3e',art:'school',brand:'Sunrise Academy',nav:['Courses','Parents','Contact'],tag:'Admissions open',head:'Where children love to learn',text:'Courses, notices and results for students and parents.',cta:'Apply now',title:'Our programmes',items:[['','Primary','','Strong basics through activities.'],['','Middle school','','Science labs and projects.'],['','High school','','Exam preparation and guidance.']],
+  quote:'The teachers know every child by name.'},
+ {id:'charity',name:'Charity',c:'#087f5b',art:'charity',brand:'Helping Hands',nav:['Projects','Stories','Donate'],tag:'Together we can',head:'Small gifts, real change',text:'Show your projects, share the impact and receive support online.',cta:'Donate',title:'Where your gift goes',items:[['','Family meals','','Food for a family for a week.'],['','School kit','','Books and supplies for one child.'],['','Health camp','','Check-ups for the elderly.']],
+  quote:'I can see exactly how my gift helped.'}
 ];
 const STYLES = [['normal','Normal'],['animated','Animated'],['cartoon','Cartoon'],['dark','Dark']];
 
-// To use a real photo, save photos/<id>.jpg and add the id here, e.g. 'restaurant'
-const PHOTOS = [];
+const money = n => '₹' + n.toLocaleString('en-IN');
 function site(t, cls){
+  const [verb,, prices, stats] = SHOP[t.id], pics = PICS[t.id];
   return `<div class="site ${cls}" style="--c:${t.c}">
-  <div class="nav"><div class="logo"><i></i>${t.brand}</div><ul>${t.nav.map((n,i)=>`<li data-go="${['items','quote','form'][i]}">${n}</li>`).join('')}</ul></div>
-  <div class="hero"><div><small>${t.tag}</small><h2>${t.head}</h2><p>${t.text}</p><span class="b" data-go="form">${t.cta}</span><span class="b ghost" data-go="items">Learn more</span></div>
-    <div class="pic"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${S[t.art]}</svg>${PHOTOS.includes(t.id) ? `<img src="photos/${t.id}.jpg" alt="">` : ''}${MASCOT}</div></div>
-  <div class="sec alt" data-sec="items"><h3>${t.title}</h3><div class="cols">${t.items.map(([e,h,p,d])=>`<div class="box"><div class="art">${e}</div><div class="t"><h4>${h}<em>${p}</em></h4><p>${d}</p></div></div>`).join('')}</div></div>
+  <div class="nav"><div class="logo"><i></i>${t.brand}</div><ul>${t.nav.map((n,i)=>`<li data-go="${['items','quote','form'][i]}">${n}</li>`).join('')}</ul><span class="cartbtn" data-cart>🛒 ${count(t)}</span></div>
+  <div class="hero"><img src="${img(pics[0])}" alt=""><div class="copy"><small>${t.tag}</small><h2>${t.head}</h2><p>${t.text}</p><span class="b" data-go="items">${t.cta}</span><span class="b ghost" data-go="form">Contact us</span></div>${MASCOT}</div>
+  <div class="stats">${stats.map(x=>{const [a,b]=x.split('|');return `<div><b>${a}</b><span>${b}</span></div>`}).join('')}</div>
+  <div class="sec alt" data-sec="items"><h3>${t.title}</h3><div class="cols">${t.items.map(([,h,,d],i)=>`<div class="box"><div class="art"><img src="${img(pics[i+1],960)}" alt="${h}" loading="lazy"></div><div class="t"><h4>${h}<em>${money(prices[i])}</em></h4><p>${d}</p><button class="add" data-add="${i}">${verb}</button></div></div>`).join('')}</div></div>
   <div class="sec" data-sec="quote"><blockquote class="quote">★★★★★<br>“${t.quote}”<footer>Sample review</footer></blockquote></div>
   <div class="sec alt" data-sec="form"><h3>Get in touch</h3><div class="form"><span>Your name</span><span>Phone number</span><span>Message</span><span class="b">${t.cta}</span></div></div>
-  <div class="foot"><b>${t.brand}</b><span>Sample website · all names and prices are examples</span></div></div>`;
+  <div class="foot"><b>${t.brand}</b><span>Sample website · all names and prices are examples · photos: StockSnap (CC0)</span></div></div>`;
 }
 
+// ---- Demo cart, checkout, payment and bill. Nothing is sent or charged. ----
+const carts = {};
+const cart = t => carts[t.id] ||= [0,0,0];
+function count(t){ return cart(t).reduce((a,b)=>a+b,0); }
+let step = 0, who = {name:'', phone:'', address:''}, method = 'UPI', billNo = '';
+function totals(){
+  const [, tax, prices] = SHOP[cur.id];
+  const sub = cart(cur).reduce((a,q,i)=>a+q*prices[i],0), gst = Math.round(sub*tax/100);
+  return {tax, sub, gst, total: sub+gst};
+}
+const esc = v => v.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function sums(){
+  const x = totals();
+  return `<div class="sum"><span>Subtotal</span><span>${money(x.sub)}</span></div>${x.tax?`<div class="sum"><span>GST ${x.tax}%</span><span>${money(x.gst)}</span></div>`:''}<div class="sum total"><span>Total</span><span>${money(x.total)}</span></div>`;
+}
+function drawShop(){
+  const prices = SHOP[cur.id][2], q = cart(cur), rows = cur.items.map((it,i)=>[it[1],q[i],prices[i],i]).filter(x=>x[1]);
+  const head = `<div class="steps">${['Cart','Details','Payment','Bill'].map((n,i)=>`<span class="${i<=step?'on':''}">${n}</span>`).join('')}</div>`;
+  const acts = (back, next, label) => `<div class="acts"><button data-s="${back}">${back==='close'?'Keep browsing':'Back'}</button>${next!==null?`<button class="primary" data-s="${next}">${label}</button>`:''}</div>`;
+  let h;
+  if (step === 0) h = `<h2>Your cart</h2>${rows.length ? rows.map(([n,c,p,i])=>`<div class="line"><img src="${img(PICS[cur.id][i+1],960)}" alt=""><div><b>${n}</b><br>${money(p)}</div><button data-q="${i},-1" aria-label="Remove one ${n}">−</button><b>${c}</b><button data-q="${i},1" aria-label="Add one ${n}">+</button></div>`).join('') + sums() : '<p>Your cart is empty.</p>'}${acts('close', rows.length?1:null, 'Checkout')}`;
+  if (step === 1) h = `<h2>Checkout</h2><form id="details"><label>Full name<input name="name" required value="${esc(who.name)}"></label><label>Phone<input name="phone" required value="${esc(who.phone)}"></label><label>Address<input name="address" required value="${esc(who.address)}"></label></form>${sums()}${acts(0, 2, 'Continue to payment')}`;
+  if (step === 2) h = `<h2>Payment</h2>${['UPI','Debit or credit card','Cash on delivery / at counter'].map(m=>`<label class="pay"><input type="radio" name="m" value="${m}" ${m===method?'checked':''}>${m}</label>`).join('')}<div class="note">Demo only. No payment is taken and no card or bank details are asked for.</div>${sums()}${acts(1, 3, 'Place order')}`;
+  if (step === 3) h = `<h2>${cur.brand}</h2><p><b>Sample bill</b> ${billNo} · ${new Date().toLocaleDateString('en-IN')}</p><p>${esc(who.name)} · ${esc(who.phone)}<br>${esc(who.address)}<br>Payment: ${method}</p><table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr>${rows.map(([n,c,p])=>`<tr><td>${n}</td><td>${c}</td><td>${money(p)}</td><td>${money(c*p)}</td></tr>`).join('')}</table>${sums()}<div class="note">This is a demonstration bill, not a tax invoice.</div><div class="acts"><button data-s="done">Finish</button><button class="primary" data-s="print">Print bill</button></div>`;
+  $('shop').innerHTML = head + h;
+}
 const $ = id => document.getElementById(id);
 let cur = T[0], style = 0;
 const chosen = new Set();
@@ -182,7 +271,23 @@ STYLES.forEach(([,label], i) => {
   b.onclick = () => { style = i; render(); };
   $('styles').append(b);
 });
+$('shop').onclick = e => {
+  const q = e.target.dataset.q, to = e.target.dataset.s;
+  if (q) { const [i,d] = q.split(',').map(Number); cart(cur)[i] += d; drawShop(); refresh(); }
+  if (to === undefined) return;
+  if (to === 'print') return print();
+  if (to === 'close' || to === 'done') { if (to === 'done') { carts[cur.id] = [0,0,0]; refresh(); } return $('shop').close(); }
+  const form = $('details');
+  if (form) { if (+to > step && !form.reportValidity()) return; who = Object.fromEntries(new FormData(form)); }
+  const m = $('shop').querySelector('[name=m]:checked'); if (m) method = m.value;
+  step = +to; if (step === 3) billNo = 'DEMO-' + String(Date.now()).slice(-6);
+  drawShop();
+};
+function refresh(){ $('frame').querySelector('[data-cart]').textContent = '🛒 ' + count(cur); }
 $('frame').onclick = e => {
+  const add = e.target.closest('[data-add]');
+  if (add) { cart(cur)[add.dataset.add]++; refresh(); add.textContent = '✓ Added'; setTimeout(() => add.textContent = SHOP[cur.id][0], 900); return; }
+  if (e.target.closest('[data-cart]')) { step = 0; drawShop(); return $('shop').showModal(); }
   const go = e.target.closest('[data-go]');
   if (go) $('frame').querySelector(`[data-sec="${go.dataset.go}"]`).scrollIntoView();
 };
